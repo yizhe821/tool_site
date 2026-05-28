@@ -42,6 +42,8 @@ npm run build
 npm run deploy
 ```
 
+该命令会先执行生产构建，再调用 Wrangler 发布 Worker。
+
 ## 本地预览
 
 ```bash
