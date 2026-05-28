@@ -11,7 +11,7 @@
     {
       "binding": "DB",
       "database_name": "tool_site",
-      "database_id": "replace-with-cloudflare-d1-database-id",
+      "database_id": "25c6b0a7-5346-42a6-9a13-e5823d87384f",
       "migrations_dir": "migrations"
     }
   ],
