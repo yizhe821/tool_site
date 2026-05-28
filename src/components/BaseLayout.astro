@@ -1,0 +1,62 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = "教程、实用工具和直达导航的轻量站点。"
+} = Astro.props;
+
+const navItems = [
+  { href: "/", label: "工作台" },
+  { href: "/tools", label: "工具" },
+  { href: "/tutorials", label: "教程" },
+  { href: "/nav", label: "导航" },
+  { href: "/admin", label: "后台" }
+];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="description" content={description} />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title} · Tool Site</title>
+  </head>
+  <body>
+    <div class="min-h-screen bg-[#f6f8fa]">
+      <header class="border-b border-[#d8e2e8] bg-white">
+        <div class="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <a href="/" class="flex items-center gap-3">
+            <span class="grid h-9 w-9 place-items-center rounded-lg bg-[#047c89] text-sm font-bold text-white">TS</span>
+            <span>
+              <span class="block text-base font-semibold text-[#172026]">Tool Site</span>
+              <span class="block text-xs text-[#60707c]">教程与工具工作台</span>
+            </span>
+          </a>
+          <nav class="flex flex-wrap gap-2 text-sm">
+            {
+              navItems.map((item) => (
+                <a
+                  href={item.href}
+                  class="rounded-md px-3 py-2 text-[#41515c] hover:bg-[#edf3f5] hover:text-[#172026]"
+                >
+                  {item.label}
+                </a>
+              ))
+            }
+          </nav>
+        </div>
+      </header>
+      <main>
+        <slot />
+      </main>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,36 @@
+---
+import { env } from "cloudflare:workers";
+
+import BaseLayout from "../../components/BaseLayout.astro";
+import SectionHeader from "../../components/SectionHeader.astro";
+import { listTutorials } from "../../lib/tutorials";
+
+const tutorials = await listTutorials(env, false);
+---
+
+<BaseLayout title="教程" description="持续更新的教程文档。">
+  <section class="mx-auto max-w-6xl px-4 py-8">
+    <SectionHeader title="教程文档" description="正文由 Markdown 管理，发布状态、分类和排序由后台元数据控制。" />
+    <div class="grid gap-4 md:grid-cols-2">
+      {
+        tutorials.map((tutorial) => (
+          <a href={`/tutorials/${tutorial.slug}`} class="rounded-lg border border-[#d8e2e8] bg-white p-5 hover:border-[#047c89]">
+            <div class="mb-3 flex flex-wrap gap-2">
+              <span class="rounded-md bg-[#dff4f4] px-2 py-1 text-xs font-medium text-[#047c89]">
+                {tutorial.category}
+              </span>
+              {tutorial.tags.map((tag) => (
+                <span class="rounded-md bg-[#edf3f5] px-2 py-1 text-xs text-[#60707c]">{tag}</span>
+              ))}
+            </div>
+            <h2 class="text-lg font-semibold text-[#172026]">{tutorial.title}</h2>
+            <p class="mt-2 text-sm leading-6 text-[#60707c]">{tutorial.description}</p>
+            <time class="mt-4 block text-xs text-[#60707c]" datetime={tutorial.publishedAt}>
+              {new Date(tutorial.publishedAt).toLocaleDateString("zh-CN")}
+            </time>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

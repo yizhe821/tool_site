@@ -1,0 +1,12 @@
+---
+import BaseLayout from "../components/BaseLayout.astro";
+import SectionHeader from "../components/SectionHeader.astro";
+import ToolsPanel from "../components/ToolsPanel";
+---
+
+<BaseLayout title="工具" description="JSON、时间戳和 URL 编解码工具。">
+  <section class="mx-auto max-w-6xl px-4 py-8">
+    <SectionHeader title="实用工具" description="第一批工具先覆盖日常开发和教程编写中的高频处理。" />
+    <ToolsPanel client:load />
+  </section>
+</BaseLayout>
