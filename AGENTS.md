@@ -15,6 +15,8 @@
 
 初始版本包含：首页工作台、工具页、教程页、教程详情页、导航页、后台管理页、后台 API、D1 数据表、测试、CI 和部署文档。
 
+当前 Web UI 统一采用 Fluent 2 风格。项目暂不引入 `@fluentui/react-components`，原因是大部分页面是 Astro SSR/静态页面，只有工具和后台是 React island；用全局 Fluent 2 tokens 与语义 CSS 类能保持统一视觉、减少运行时和 bundle 复杂度。
+
 ## Important Configuration
 
 - `ADMIN_USERNAME` 是普通环境变量，目前在 `wrangler.jsonc` 中配置为 `admin`。
@@ -43,14 +45,21 @@
   可复用 UI 和 React island 组件。
   `BaseLayout.astro` 负责全站 HTML 框架和导航。
   `SectionHeader.astro` 负责页面标题区。
-  `ToolsPanel.tsx` 负责工具页交互。
-  `AdminApp.tsx` 负责后台管理交互。
+
+- `src/components/tools/`
+  工具页 React island 组件。
+  每个工具必须独立成文件，例如 JSON、时间戳、URL 工具不能继续堆在同一个组件文件中。
+
+- `src/components/admin/`
+  后台管理 React island 组件。
+  `AdminApp.tsx` 只负责后台状态编排和 API 调用。
+  登录表单、教程编辑器、导航编辑器必须保持独立组件文件。
 
 - `src/content/`
   Markdown 教程正文。教程正文先进仓库，后台只管理元数据。
 
 - `src/content.config.ts`
-  Astro content collection schema。
+  Astro content collection schema。Astro 6 必须使用 `astro/loaders` 的 `glob()` loader 载入本地 Markdown 教程，不能回退到旧的 `type: "content"` 写法。
 
 - `src/lib/`
   共享业务逻辑。
@@ -92,7 +101,9 @@
 - Markdown 教程正文继续放在 `src/content/tutorials/`，教程发布状态、排序、分类和摘要覆盖放在 D1 元数据中。
 - 公共页面在 D1 表未迁移时可以优雅降级；后台写操作必须要求真实 D1 表存在。
 - 所有敏感值只放 `.dev.vars` 或 Cloudflare Secret，不能写入 README、AGENTS、源码、测试快照或 Git 历史。
-- UI 修改要遵循当前风格：工作台式工具站，信息清晰、控件密度适中、避免营销落地页风格。
+- UI 修改必须遵循 Fluent 2 风格：使用 `src/styles/global.css` 中的 Fluent tokens 和 `.fluent-*` 语义类，保持中性背景、品牌蓝、细边框、轻阴影、紧凑控件和清晰层级。
+- 暂不安装 Fluent UI React 组件库。只有当后续出现大量复杂 React 控件、主题切换、无障碍组件复用需求时，才重新评估引入 `@fluentui/react-components`。
+- UI 修改仍需保持工作台式工具站定位，信息清晰、控件密度适中、避免营销落地页风格。
 - 新工具优先做成独立组件；如果交互复杂，应拆出独立 helper 或 lib，避免把全部逻辑塞进页面。
 - 新数据库结构必须通过 migration 管理，并补充测试或最小验收步骤。
 

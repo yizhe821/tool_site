@@ -18,6 +18,17 @@ const navItems = [
   { href: "/nav", label: "导航" },
   { href: "/admin", label: "后台" }
 ];
+
+const currentPath = Astro.url.pathname;
+
+// Match the active top-level navigation item without coupling page files to the shell.
+const isActive = (href: string) => {
+  if (href === "/") {
+    return currentPath === "/";
+  }
+
+  return currentPath === href || currentPath.startsWith(`${href}/`);
+};
 ---
 
 <!doctype html>
@@ -30,22 +41,23 @@ const navItems = [
     <title>{title} · Tool Site</title>
   </head>
   <body>
-    <div class="min-h-screen bg-[#f6f8fa]">
-      <header class="border-b border-[#d8e2e8] bg-white">
-        <div class="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <a href="/" class="flex items-center gap-3">
-            <span class="grid h-9 w-9 place-items-center rounded-lg bg-[#047c89] text-sm font-bold text-white">TS</span>
+    <div class="app-shell">
+      <header class="app-header">
+        <div class="app-header-inner">
+          <a href="/" class="brand-mark">
+            <span class="brand-icon">TS</span>
             <span>
-              <span class="block text-base font-semibold text-[#172026]">Tool Site</span>
-              <span class="block text-xs text-[#60707c]">教程与工具工作台</span>
+              <span class="brand-title">Tool Site</span>
+              <span class="brand-subtitle">教程与工具工作台</span>
             </span>
           </a>
-          <nav class="flex flex-wrap gap-2 text-sm">
+          <nav class="app-nav" aria-label="主导航">
             {
               navItems.map((item) => (
                 <a
                   href={item.href}
-                  class="rounded-md px-3 py-2 text-[#41515c] hover:bg-[#edf3f5] hover:text-[#172026]"
+                  class="app-nav-link"
+                  aria-current={isActive(item.href) ? "page" : undefined}
                 >
                   {item.label}
                 </a>

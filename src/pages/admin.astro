@@ -1,11 +1,11 @@
 ---
-import AdminApp from "../components/AdminApp";
+import AdminApp from "../components/admin/AdminApp";
 import BaseLayout from "../components/BaseLayout.astro";
 import SectionHeader from "../components/SectionHeader.astro";
 ---
 
 <BaseLayout title="后台" description="教程元数据和导航管理后台。">
-  <section class="mx-auto max-w-6xl px-4 py-8">
+  <section class="page-wrap">
     <SectionHeader title="后台管理" description="第一版使用单管理员登录，管理教程元数据和直达导航。" />
     <AdminApp client:only="react" />
   </section>
