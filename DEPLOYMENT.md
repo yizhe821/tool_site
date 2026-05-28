@@ -28,6 +28,8 @@ ADMIN_PASSWORD_HASH=<npm run auth:hash -- your-password 的输出>
 SESSION_SECRET=<长随机字符串>
 ```
 
+`ADMIN_PASSWORD_HASH` 应使用当前脚本生成的 `sha256$...` 格式。旧的高迭代 PBKDF2 在 Worker 免费运行时上可能触发 500。
+
 5. 连接 GitHub 仓库 `yizhe821/tool_site`。
 
 构建命令：

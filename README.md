@@ -24,6 +24,7 @@ npm run auth:hash -- 你的密码
 ```
 
 把输出填入 `ADMIN_PASSWORD_HASH`，并设置一个足够长的 `SESSION_SECRET`。
+当前脚本输出 `sha256$...` 格式，适合 Cloudflare Worker 的轻量运行环境。
 
 ## 数据库
 

@@ -65,14 +65,34 @@ async function pbkdf2(password: string, salt: Uint8Array, iterations: number) {
   return new Uint8Array(bits);
 }
 
+async function sha256Password(password: string, salt: Uint8Array) {
+  const passwordBytes = encoder.encode(password);
+  const input = new Uint8Array(salt.length + passwordBytes.length);
+  input.set(salt, 0);
+  input.set(passwordBytes, salt.length);
+  const digest = await crypto.subtle.digest("SHA-256", toArrayBuffer(input));
+  return new Uint8Array(digest);
+}
+
 export async function hashPassword(password: string, iterations = DEFAULT_ITERATIONS) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
-  const hash = await pbkdf2(password, salt, iterations);
-  return `pbkdf2$${iterations}$${bytesToBase64(salt)}$${bytesToBase64(hash)}`;
+  if (iterations !== DEFAULT_ITERATIONS) {
+    const hash = await pbkdf2(password, salt, iterations);
+    return `pbkdf2$${iterations}$${bytesToBase64(salt)}$${bytesToBase64(hash)}`;
+  }
+
+  const hash = await sha256Password(password, salt);
+  return `sha256$${bytesToBase64(salt)}$${bytesToBase64(hash)}`;
 }
 
 export async function verifyPassword(password: string, storedHash: string) {
   const [scheme, iterationsValue, saltValue, hashValue] = storedHash.split("$");
+  if (scheme === "sha256" && iterationsValue && saltValue && !hashValue) {
+    const expected = base64ToBytes(saltValue);
+    const actual = await sha256Password(password, base64ToBytes(iterationsValue));
+    return timingSafeEqual(actual, expected);
+  }
+
   if (scheme !== "pbkdf2" || !iterationsValue || !saltValue || !hashValue) {
     return false;
   }

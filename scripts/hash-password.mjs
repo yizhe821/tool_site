@@ -14,24 +14,15 @@ function bytesToBase64(bytes) {
   return btoa(binary);
 }
 
-async function pbkdf2(value, salt, iterations) {
-  const key = await crypto.subtle.importKey("raw", encoder.encode(value), "PBKDF2", false, [
-    "deriveBits"
-  ]);
-  const bits = await crypto.subtle.deriveBits(
-    {
-      name: "PBKDF2",
-      hash: "SHA-256",
-      salt,
-      iterations
-    },
-    key,
-    256
-  );
-  return new Uint8Array(bits);
+async function sha256Password(value, salt) {
+  const passwordBytes = encoder.encode(value);
+  const input = new Uint8Array(salt.length + passwordBytes.length);
+  input.set(salt, 0);
+  input.set(passwordBytes, salt.length);
+  const digest = await crypto.subtle.digest("SHA-256", input.buffer);
+  return new Uint8Array(digest);
 }
 
-const iterations = 210_000;
 const salt = crypto.getRandomValues(new Uint8Array(16));
-const hash = await pbkdf2(password, salt, iterations);
-console.log(`pbkdf2$${iterations}$${bytesToBase64(salt)}$${bytesToBase64(hash)}`);
+const hash = await sha256Password(password, salt);
+console.log(`sha256$${bytesToBase64(salt)}$${bytesToBase64(hash)}`);
